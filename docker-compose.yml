@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   airflow-postgres:
     image: postgres:15
@@ -9,7 +11,7 @@ services:
     ports:
       - "5432:5432"
     networks:
-      - bigdata-net
+      - smartcity-net
 
   namenode:
     image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
@@ -17,11 +19,11 @@ services:
     ports:
       - "9870:9870"
     environment:
-      CLUSTER_NAME: bigdata-cluster
+      CLUSTER_NAME: smartcity-cluster
       CORE_CONF_fs_defaultFS: hdfs://namenode:8020
       HDFS_CONF_dfs_namenode_http_address: 0.0.0.0:9870
     networks:
-      - bigdata-net
+      - smartcity-net
 
   datanode:
     image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
@@ -30,20 +32,21 @@ services:
       - namenode
     environment:
       CORE_CONF_fs_defaultFS: hdfs://namenode:8020
+      SERVICE_PRECONDITION: "namenode:9870"
     networks:
-      - bigdata-net
+      - smartcity-net
 
   spark-master:
     image: apache/spark:3.5.0
     container_name: spark-master
     ports:
-      - "8080:8080"
+      - "8081:8080"
       - "7077:7077"
     environment:
       SPARK_MASTER_HOST: spark-master
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
     networks:
-      - bigdata-net
+      - smartcity-net
 
   spark-worker:
     image: apache/spark:3.5.0
@@ -55,35 +58,29 @@ services:
       SPARK_WORKER_MEMORY: 1G
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
     networks:
-      - bigdata-net
+      - smartcity-net
 
-  snowflake-mock:
-    image: postgres:15
-    container_name: snowflake-mock
-    environment:
-      POSTGRES_USER: snowflake_user
-      POSTGRES_PASSWORD: snowflake_pass
-      POSTGRES_DB: ECOMMERCE_DWH
-    ports:
-      - "5433:5432"
-    volumes:
-      - ./scripts/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
-    networks:
-      - bigdata-net
-
+  # تم تحديث بيانات الـ Webserver لتطابق الـ Scheduler تماماً
   airflow-webserver:
     build:
       context: .
       dockerfile: Dockerfile.airflow
     container_name: airflow-webserver
+    restart: always
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-postgres/airflow
-      AIRFLOW__CORE__FERNET_KEY: j3r9Kt7E1T5m2P8cV4xR6yA0bD5fG9hN1qW3sU6iO8w=
+      AIRFLOW__CORE__FERNET_KEY: "j3r9Kt7E1T5m2P8cV4xR6yA0bD5fG9hN1qW3sU6iO8w="
       AIRFLOW__WEBSERVER__SECRET_KEY: my_super_secret_log_key
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "False"
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
+      SNOWFLAKE_USER: "Hisham213"
+      SNOWFLAKE_PASSWORD: "Hishamabdo@0100"
+      SNOWFLAKE_ACCOUNT: "OAGJFJD-JT82699"
+      SNOWFLAKE_DATABASE: "SMARTCITY_IOT_DWH"
+      SNOWFLAKE_SCHEMA: "IOT_ANALYTICS"
+      SNOWFLAKE_WAREHOUSE: "COMPUTE_WH"
     ports:
       - "8082:8080"
     volumes:
@@ -96,21 +93,28 @@ services:
       - namenode
       - spark-master
     networks:
-      - bigdata-net
+      - smartcity-net
 
   airflow-scheduler:
     build:
       context: .
       dockerfile: Dockerfile.airflow
     container_name: airflow-scheduler
+    restart: always
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-postgres/airflow
-      AIRFLOW__CORE__FERNET_KEY: j3r9Kt7E1T5m2P8cV4xR6yA0bD5fG9hN1qW3sU6iO8w=
+      AIRFLOW__CORE__FERNET_KEY: "j3r9Kt7E1T5m2P8cV4xR6yA0bD5fG9hN1qW3sU6iO8w="
       AIRFLOW__WEBSERVER__SECRET_KEY: my_super_secret_log_key
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "False"
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
+      SNOWFLAKE_USER: "Hisham213"
+      SNOWFLAKE_PASSWORD: "Hishamabdo@0100"
+      SNOWFLAKE_ACCOUNT: "OAGJFJD-JT82699"
+      SNOWFLAKE_DATABASE: "SMARTCITY_IOT_DWH"
+      SNOWFLAKE_SCHEMA: "IOT_ANALYTICS"
+      SNOWFLAKE_WAREHOUSE: "COMPUTE_WH"
     volumes:
       - ./dags:/opt/airflow/dags
       - ./scripts:/opt/airflow/scripts
@@ -121,8 +125,8 @@ services:
       - namenode
       - spark-master
     networks:
-      - bigdata-net
+      - smartcity-net
 
 networks:
-  bigdata-net:
+  smartcity-net:
     driver: bridge

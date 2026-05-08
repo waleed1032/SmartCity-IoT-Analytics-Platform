@@ -1,0 +1,21 @@
+location_id,location_name,district,sensor_density
+1,Downtown,North,19.07
+2,Harbor,North,8.54
+3,Park District,North,22.41
+4,Airport Zone,North,14.81
+5,Industrial Area,East,18.22
+6,Residential North,South,15.36
+7,Residential South,Central,16.18
+8,University Campus,South,20.76
+9,Shopping District,West,7.69
+10,Tech Hub,North,18.0
+11,Waterfront,East,12.82
+12,Green Belt,West,22.5
+13,Transit Hub,North,18.31
+14,Business Park,North,4.83
+15,Historic District,East,21.11
+16,Medical District,North,8.97
+17,Entertainment Zone,South,15.3
+18,Port Area,South,12.78
+19,Suburban North,East,13.68
+20,Suburban South,North,13.25
