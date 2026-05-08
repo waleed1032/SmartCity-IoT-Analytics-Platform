@@ -1,26 +1,30 @@
 # Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-
-# Data & Logs (Generated at runtime, do not submit)
-data/raw/*.csv
-data/processed/*.parquet
-*.log
+*.pyc
 
 # Airflow
-airflow-webserver_config.py
-webserver_config.py
+logs/
+airflow.db
 
-# Environment variables
+# Data
+data/processed/
+*.parquet
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Windows metadata
+*:Zone.Identifier
+
+# Environment
 .env
 
-# IDE
+# Spark
+spark-warehouse/
+
+# VSCode
 .vscode/
-.idea/
-*.swp
-*.swo
+
+# Docker
+*.log
